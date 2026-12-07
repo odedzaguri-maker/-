@@ -8293,8 +8293,8 @@ function houseInterior(hy){const key=hy.toFixed(3)+furnKey();if(houseIntCache&&h
   // floor
   {const w=GR.x1-GR.x0,d=GR.y1-GR.y0,g=new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w,uv.getY(i)*d);geo(H_.floor,g,(GR.x0+GR.x1)/2,(GR.y0+GR.y1)/2,0.02)}
   // ===== living: stone chimney breast with a linear fireplace and TV, floating oak bench, L-sofa facing it, armchairs, rug, coffee table, lamps, olive tree
-  b(H_.stone,GR.x0+0.15,10.9,0.3,3.2,6.6,0);b(H_.black,GR.x0+0.31,10.9,0.04,1.6,0.42,0.5);b(H_.fire,GR.x0+0.33,10.9,0.02,1.4,0.12,0.58);
-  b(H_.screen,GR.x0+0.32,10.9,0.04,1.65,0.95,1.45);b(H_.oak,GR.x0+0.55,10.9,0.45,3.6,0.08,0.38);
+  b(H_.stone,GR.x0+0.15,10.9,0.3,2.6,6.6,0);b(H_.black,GR.x0+0.31,10.9,0.04,1.6,0.42,0.5);b(H_.fire,GR.x0+0.33,10.9,0.02,1.4,0.12,0.58);
+  b(H_.screen,GR.x0+0.32,10.9,0.04,1.65,0.95,1.45);b(H_.oak,GR.x0+0.55,10.9,0.45,2.6,0.08,0.38);
   b(H_.rug,8.75,10.75,2.9,3.6,0.012,0.02);
   const RF=[];if(!furnOK('sofa','armchair','coffee'))
   {const x=10.05,y0=9.0,y1=12.1,L=y1-y0,m=(y0+y1)/2;b(H_.linen,x,m,0.95,L,0.42,0);b(H_.linen,x+0.37,m,0.22,L,0.42,0.42);[y0-0.1,y1+0.1].forEach(y=>b(H_.linen,x,y,0.95,0.2,0.62,0));
@@ -8308,15 +8308,19 @@ function houseInterior(hy){const key=hy.toFixed(3)+furnKey();if(houseIntCache&&h
   b(H_.oakD,10.75,10.55,0.4,2.6,0.06,0.72);[9.35,11.75].forEach(y=>b(H_.black,10.75,y,0.35,0.04,0.72,0));geo(H_.pot,lampBaseG(0.38,0.11),10.75,9.6,0.78);geo(shadeMat(),pleatShadeG(0.15,0.2,0.25),10.75,9.6,1.12);geo(H_.bulb,new THREE.SphereGeometry(0.035,10,8),10.75,9.6,1.18);
   geo(H_.black,lampBaseG(0.03,0.16),11.0,12.5,0);cyl(H_.brass,11.0,12.5,0.012,1.55,0,10);geo(shadeMat(),pleatShadeG(0.17,0.23,0.32),11.0,12.5,1.5);geo(H_.bulb,new THREE.SphereGeometry(0.04,10,8),11.0,12.5,1.6);
   if(!furnOK('plant')){cyl(H_.pot,GR.x0+0.55,8.95,0.32,0.55,0,18,0.28);cyl(H_.oakD,GR.x0+0.55,8.95,0.05,1.3,0.5,8);put(H_.plant,at(new THREE.IcosahedronGeometry(0.75,1).scale(1,0.85,1),GR.x0+0.55,8.95,2.0))}
-  b(H_.art,9.0,GR.y1-0.03,2.4,0.04,1.6,4.6);b(H_.art2,9.0,GR.y1-0.06,1.2,0.04,0.8,5.0);
+  
   // ===== U-stair to the first floor (+3.60): oak treads on steel stringers, glass balustrades H=1.10, landing +1.54 at the west wall, gallery to the north wing
   const T=0.28,flight=(xs,dir,y0,y1,z0,n,rise)=>{for(let i=0;i<n;i++){const x=xs+dir*(i+0.5)*T,z=z0+(i+1)*rise;b(H_.oak,x,(y0+y1)/2,T+0.02,y1-y0,0.05,z-0.05)}
     const run=n*T,ang=Math.atan2(n*rise,run),hyp=Math.hypot(run,n*rise),mx=xs+dir*run/2,mz=z0+n*rise/2;
     [y0+0.03,y1-0.03].forEach(y=>geo(H_.black,new THREE.BoxGeometry(hyp,0.3,0.02).rotateZ(dir>0?ang:-ang),mx,y,mz-0.12));return {mx,mz,hyp,ang}};
-  const f1=flight(10.08,-1,13.0,13.95,0,11,0.14);geo(H_.glass,new THREE.BoxGeometry(f1.hyp,1.0,0.012).rotateZ(-f1.ang),f1.mx,13.0,f1.mz+0.62);geo(H_.black,new THREE.BoxGeometry(f1.hyp,0.03,0.05).rotateZ(-f1.ang),f1.mx,13.0,f1.mz+1.12);
-  b(H_.oak,(GR.x0+7.0)/2,14.0,7.0-GR.x0,2.0,0.2,1.34);geo(H_.glass,new THREE.BoxGeometry(7.0-GR.x0,1.0,0.012),(GR.x0+7.0)/2,13.0,1.54+0.55);
-  const f2=flight(7.0,1,14.05,15.0-0.02,1.54,14,(3.6-1.54)/14);geo(H_.glass,new THREE.BoxGeometry(f2.hyp,1.0,0.012).rotateZ(f2.ang),f2.mx,14.05,f2.mz+0.62);geo(H_.black,new THREE.BoxGeometry(f2.hyp,0.03,0.05).rotateZ(f2.ang),f2.mx,14.05,f2.mz+1.12);
-  b(H_.oak,(10.92+11.63)/2,14.5,11.63-10.92,1.0,0.22,3.38);b(H_.glass,(10.92+11.63)/2,14.02,11.63-10.92,0.012,1.0,3.62);b(H_.black,11.62,14.5,0.06,1.0,3.38,0);
+  // v58: stair re-drawn from A-2/A-3 (28x8=224, 17.14x9 to the +1.54 landing; 28x10=280 + landing step, 12 risers to +3.60; solid wall between the flights)
+  const f1=flight(9.02,-1,13.44,14.34,0,8,0.1714);geo(H_.glass,new THREE.BoxGeometry(f1.hyp,1.0,0.012).rotateZ(-f1.ang),f1.mx,13.46,f1.mz+0.62);geo(H_.black,new THREE.BoxGeometry(f1.hyp,0.03,0.05).rotateZ(-f1.ang),f1.mx,13.46,f1.mz+1.12);
+  b(H_.oak,(5.79+6.78)/2,(13.44+15.5)/2,6.78-5.79,15.5-13.44,0.2,1.34);geo(H_.glass,new THREE.BoxGeometry(6.78-5.79,1.0,0.012),(5.79+6.78)/2,13.46,1.54+0.55);
+  const f2=flight(6.78,1,14.56,15.5,1.54,11,(3.6-1.54)/12);
+  {const tp=x=>1.54+Math.max(0,(x-6.78)/0.28)*0.1717+1.0,cx=(6.65+9.63)/2,sh=new THREE.Shape();sh.moveTo(6.65-cx,0);sh.lineTo(9.63-cx,0);sh.lineTo(9.63-cx,tp(9.63));sh.lineTo(6.78-cx,tp(6.78));sh.lineTo(6.65-cx,tp(6.78));sh.closePath();
+    const wg=new THREE.ExtrudeGeometry(sh,{depth:0.22,bevelEnabled:false}).translate(0,0,-0.11);geo(H_.plaster,wg,cx,14.45,0)} // solid wall between the flights (A-2 yellow strip), sloping top = handrail of the upper flight
+  b(H_.oak,(9.86+11.49)/2,(14.23+15.57)/2,11.49-9.86,15.57-14.23,0.22,3.38);b(H_.glass,(9.86+11.49)/2,14.25,11.49-9.86,0.012,1.0,3.62);b(H_.black,(9.86+11.49)/2,14.25,11.49-9.86,0.05,0.03,4.6);
+  {const w=11.29-5.79,d=15.6-14.9,g=new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w,uv.getY(i)*d);geo(H_.floor,g,(5.79+11.29)/2,(14.9+15.6)/2,0.019)}
   b(H_.door,10.5,GR.y1+0.28,0.04,0.6,2.15,0);
   // ===== dining for 10 in front of the pool vitrine, linear pendant
   {const cx=14.6,cy=12.95,L=3.0,Wt=1.05;geo(H_.oak,rboxG(L,0.06,Wt,0.02).translate(0,0.03,0),cx,cy,0.71);[cx-L/2+0.35,cx+L/2-0.35].forEach(x=>{b(H_.black,x,cy,0.08,Wt-0.25,0.71,0);b(H_.black,x,cy,0.08,0.7,0.04,0)});
@@ -8838,7 +8842,7 @@ function rectPanels(target,o,y0,list){const p=rect(o);list.forEach(([e,u0,u1,z0,
 const WG_={x0:5.66,x1:11.33,cw:9.89,y0:15.37,y1:37.02};
 const WING_ROOMS=[['wc','שירותי אורחים',5.66,15.37,9.83,17.5],['laundry','כביסה ושירות',5.66,17.62,9.83,19.82],['mamad','ממ"ד / חדר עבודה',5.66,20.12,9.53,23.28],
   ['bed2','חדר שינה',5.66,23.58,9.83,27.2],['bed3','חדר ילדים',5.66,27.32,9.83,30.92],['bath2','חדר רחצה',5.66,31.04,9.83,33.42],['bath1','חדר רחצה ראשי',6.39,33.66,7.99,37.02],['terr','חדר מזוגג מול הבריכה',8.09,33.52,11.29,37.08],
-  ['corr','מסדרון לאורך הבריכה',9.95,15.37,11.33,33.75],['master','חדר הורים (קומה א\')',5.66,15.5,11.38,20.31],['mbath','חדר רחצה הורים (קומה א\')',5.66,20.55,8.3,22.79]];
+  ['corr','מסדרון לאורך הבריכה',9.95,15.37,11.33,33.75],['master','חדר הורים (קומה א\')',5.79,15.6,11.8,20.85],['mbath','חדר רחצה הורים (קומה א\')',5.79,20.88,8.3,23.45]];
 function wmats(){const H_=hmats();if(H_.wingOk)return H_;const I=imats();Object.assign(H_,{wingOk:1,
   oakF:T_(LOAK(),{roughness:.5,envMapIntensity:.3}),
   tileB:T_(cTex(512,1.2,(x,px,r)=>{x.fillStyle='#c9c2b6';x.fillRect(0,0,px,px);const n=4,s=px/n;for(let i=0;i<n;i++)for(let j=0;j<n*2;j++){x.fillStyle=`hsl(35,${6+r()*4}%,${84+r()*5}%)`;x.fillRect(i*s+1.5,j*s/2+1.5,s-3,s/2-3)}}),{roughness:.22,envMapIntensity:.45}),
@@ -8880,10 +8884,10 @@ function wingInterior(hy){const key=hy.toFixed(3);if(wingCache&&wingCache.key===
   floor(H_.oakF,WG_.x0,WG_.y0,WG_.x1,33.75,0.02);
   [['wc'],['bath2'],['bath1'],['laundry']].forEach(([id])=>{const r=WING_ROOMS.find(q=>q[0]===id);floor(H_.tileF,r[2],r[3],r[4],r[5],0.025)});
   floor(mat.deck,8.09,33.52,11.45,37.08,0.03);floor(H_.concrete,5.66,20.12,9.53,23.28,0.025);
-  floor(H_.oakF,5.66,15.5,11.38,20.31,U+0.02);floor(H_.tileF,5.66,20.5,8.36,22.79,U+0.025);
+  floor(H_.oakF,5.79,15.6,11.8,20.85,U+0.02);floor(H_.tileF,5.79,20.88,8.3,23.45,U+0.025);
   // ceilings (plaster) with recessed downlights
   b(H_.plaster,(WG_.x0+WG_.x1)/2,(WG_.y0+WG_.y1)/2,WG_.x1-WG_.x0,WG_.y1-WG_.y0,0.02,H0-0.02);
-  b(H_.plaster,(5.66+11.38)/2,(15.5+22.79)/2,11.38-5.66,22.79-15.5,0.02,U+H1-0.02);
+  b(H_.plaster,(5.79+11.8)/2,(15.6+20.85)/2,11.8-5.79,20.85-15.6,0.02,U+H1-0.02);b(H_.plaster,(5.79+8.3)/2,(20.85+23.45)/2,8.3-5.79,23.45-20.85,0.02,U+H1-0.02);
   for(let y=16.2;y<33.6;y+=2.2)b(H_.bulb,10.64,y,0.14,0.14,0.012,H0-0.03);
   // ===== partitions (A-2): corridor wall, room separators, ממ"ד in 30 cm concrete with a steel blast door
   wallY(WG_.cw,15.37,19.82,0,H0,H_.wall,[[16.2,17.0],[18.3,19.1]]);
@@ -8892,7 +8896,9 @@ function wingInterior(hy){const key=hy.toFixed(3);if(wingCache&&wingCache.key===
   wallX(17.56,5.66,9.83,0,H0,H_.wall);wallX(19.97,5.66,9.83,0,H0,H_.concrete,[],0.3);wallX(23.43,5.66,9.83,0,H0,H_.concrete,[],0.3);
   wallX(27.26,5.66,9.83,0,H0,H_.wall);wallX(30.98,5.66,9.83,0,H0,H_.tileB);wallX(33.47,5.66,8.04,0,H0,H_.tileB);wallX(33.47,8.04,11.33,0,H0,H_.wall,[[10.15,11.05]]);wallY(8.04,33.52,37.02,0,H0,H_.wall,[[34.34,35.32]],0.1);
   // first floor: bathroom partition with a door at the east end
-  wallX(20.43,5.66,8.42,U,H1,H_.wall,[[7.45,8.2]]);
+  wallX(20.88,5.79,8.3,U,H1,H_.wall,[[7.55,8.25]]);
+  // v58 (A-3): free-standing 10 cm wall 2.90 m long, 2.24 m from the west wall: bed headboard on its east side, dressing behind it
+  wallY(7.72,16.88,19.78,U,2.6,H_.wall,[],0.1);
   // ===== guest WC: wall-hung WC, stone vanity with a vessel basin, round mirror, pendant
   b(H_.ceramic,5.98,16.05,0.55,0.38,0.4,0.0);b(H_.ceramic,5.72,16.05,0.12,0.55,1.1,0);b(H_.chrome,5.79,16.05,0.02,0.2,0.12,1.0);
   b(H_.oakD,7.8,17.24,1.7,0.48,0.42,0.42);b(H_.quartz,7.8,17.24,1.74,0.5,0.04,0.84);cyl(H_.ceramic,7.6,17.24,0.2,0.14,0.88,24,0.17);b(H_.chrome,7.6,17.43,0.03,0.12,0.25,0.88);
@@ -8944,14 +8950,14 @@ function wingInterior(hy){const key=hy.toFixed(3);if(wingCache&&wingCache.key===
   b(H_.oak,11.05,24.7,0.38,1.6,0.06,0.42);[24.05,25.35].forEach(y=>b(H_.black,11.05,y,0.32,0.04,0.42,0));
   [[11.05,23.2],[11.05,33.2]].forEach(([x,y],k)=>{cyl(H_.pot,x,y,0.2,0.55,0,16,0.16);put(H_.plant,at(leafBall(0.35,11+k),x,y,1.05))});
   // ===== master bedroom (+3.60): wardrobe wall on the south, king bed with its headboard on the west wall, reading chairs by the pool glazing
-  b(H_.wardrobe,7.6,15.8,3.8,0.6,2.5,U);for(let k=1;k<5;k++){b(H_.black,5.7+k*0.76,16.11,0.015,0.02,2.4,U+0.05);[-0.06,0.06].forEach(d=>b(H_.brass,5.7+k*0.76+d,16.125,0.016,0.025,0.55,U+0.85))}
-  bed(6.8,19.35,1.8,2.1,-90,H_.throw,U);night(5.9,18.0,U,'x');b(H_.rug,8.0,18.6,3.2,2.6,0.012,U+0.02);b(H_.oakD,8.15,19.35,0.45,1.6,0.45,U);
-  [[10.5,16.5,30],[10.5,17.8,-30]].forEach(([x,y,a])=>{[[0,0,0.75,0.75,0.4,0],[0.31,0,0.14,0.75,0.42,0.4],[0,-0.31,0.7,0.13,0.2,0.4],[0,0.31,0.7,0.13,0.2,0.4]].forEach(([dx,dy,w,d,h,z])=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);b(H_.leather,x+dx*c-dy*s,y+dx*s+dy*c,w,d,h,U+z,a)})});
-  cyl(H_.oakD,9.95,17.15,0.25,0.5,U,20);cyl(H_.black,10.9,19.3,0.15,0.02,U,16);cyl(H_.brass,10.9,19.3,0.015,1.55,U,8);cyl(H_.linen,10.9,19.3,0.22,0.3,U+1.55,18,0.16);
-  b(H_.art,8.4,20.28,1.6,0.03,1.0,U+1.4);
+  b(H_.wardrobe,6.1,18.3,0.6,3.4,2.5,U);for(let k=1;k<4;k++){b(H_.black,6.41,16.6+k*0.85,0.02,0.015,2.4,U+0.05);[-0.06,0.06].forEach(d=>b(H_.brass,6.425,16.6+k*0.85+d,0.025,0.016,0.55,U+0.85))}
+  bed(8.9,18.33,1.8,2.1,-90,H_.throw,U);night(8.05,17.1,U,'x');night(8.05,19.56,U,'x');b(H_.rug,9.35,18.33,3.0,2.8,0.012,U+0.02);b(H_.oakD,10.3,18.33,0.45,1.6,0.45,U);
+  [[10.75,16.3,30],[10.75,20.25,-30]].forEach(([x,y,a])=>{[[0,0,0.75,0.75,0.4,0],[0.31,0,0.14,0.75,0.42,0.4],[0,-0.31,0.7,0.13,0.2,0.4],[0,0.31,0.7,0.13,0.2,0.4]].forEach(([dx,dy,w,d,h,z])=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);b(H_.leather,x+dx*c-dy*s,y+dx*s+dy*c,w,d,h,U+z,a)})});
+  cyl(H_.oakD,11.3,16.95,0.25,0.5,U,20);cyl(H_.black,11.3,19.6,0.15,0.02,U,16);cyl(H_.brass,11.3,19.6,0.015,1.55,U,8);cyl(H_.linen,11.3,19.6,0.22,0.3,U+1.55,18,0.16);
+  b(H_.art,7.66,18.33,0.03,1.4,0.9,U+1.3);
   // master bathroom: vanity on the west wall under the window, corner bath, WC
-  b(H_.oakD,5.9,21.75,0.46,1.4,0.4,U+0.42);b(H_.quartz,5.9,21.75,0.48,1.44,0.04,U+0.82);cyl(H_.ceramic,5.92,21.75,0.18,0.1,U+0.86,20,0.15);b(H_.mirror,5.68,21.75,0.02,1.1,0.55,U+1.25);
-  b(H_.ceramic,7.6,22.08,1.4,1.4,0.55,U);cyl(H_.wet,7.68,22.15,0.54,0.02,U+0.555,28);b(H_.ceramic,6.55,20.85,0.38,0.55,0.4,U);
+  b(H_.oakD,6.05,21.5,0.46,1.25,0.4,U+0.42);b(H_.quartz,6.05,21.5,0.48,1.29,0.04,U+0.82);cyl(H_.ceramic,6.07,21.5,0.18,0.1,U+0.86,20,0.15);b(H_.mirror,5.81,21.5,0.02,1.0,0.55,U+1.25);
+  b(H_.ceramic,7.55,22.7,1.4,1.4,0.55,U);cyl(H_.wet,7.63,22.77,0.54,0.02,U+0.555,28);b(H_.ceramic,6.08,22.95,0.55,0.38,0.4,U);b(H_.ceramic,5.85,22.95,0.12,0.55,1.1,U);
   // assemble (one mesh per material)
   const g=new THREE.Group();BK.forEach((gs,m)=>{const me=new THREE.Mesh(mergeGeos(gs),m);me.castShadow=m!==H_.shower&&m!==H_.glass;me.receiveShadow=true;me.userData.key='wing';g.add(me)});
   wingCache={key,g};return g}
@@ -8986,7 +8992,7 @@ function houseDetails(g,hy,H,UPPER,UPN){
     g.add(box(q.p[0]+q.n[0]*o,q.p[1]+q.n[1]*o,0.12,0.36,0.08,q.ang+90,DET.scupper,hy+3.62))});
 }
 function roofKit(g,hy,P,UPN){ // v56: no rooftop solar heater / AC units (not in the A-4 roof plan)
-  coping(g,P,hy+6.95,0.3,0.03);coping(g,UPN,hy+7.55,0.34,0.03);
+  coping(g,P,hy+6.95,0.3,0.03,[[4.9,7.98],[21.95,7.98]]); // v58: no metal coping poking out of the concrete street framecoping(g,UPN,hy+7.55,0.34,0.03);
 }
 function onEdge(target,poly,a,b,specs,y0){const sg=outward(a,b,poly);specs.forEach(([u0,u1,z0,z1,k,o])=>panel(target,a,b,u0,u1,z0,z1,k,y0,sg,o||{}))}
 function buildHouse(){
@@ -9005,6 +9011,7 @@ function buildHouse(){
   hwall(inner,[16.50,9.32],[16.50,7.98],0.24,-1,0,3.95,[],hy,[ALL(C)]);
   hwall(inner,[13.23,9.08],[16.50,9.08],0.24,-1,0,3.95,[[0.53,2.73,[[0,3.0]]]],hy,[ALL(T,-9,3.37),ALL(C,3.37)]);
   OW([13.23,9.08],[16.50,9.08],[[0.53,2.73,0,3.0,'pivot',{off:0.06}]]);
+  [13.11,16.62].forEach(X=>HK(boxW(X,7.972,0.25,0.02,3.95,0,C,hy))); // v58: concrete returns on the recess edges
   HK(prism([[13.23,7.98],[16.50,7.98],[16.50,9.08],[13.23,9.08]],0.58,C,hy+3.37));
   // kitchen + pantry + parking front: continuous wall, one ribbon window X 16.74-22.53 at +1.52..+2.12 (A-6 elev.1)
   hwall(inner,[16.50,7.98],[31.33,7.98],0.24,-1,0,3.95,[[0.24,6.03,[[1.52,2.12]]]],hy,[ALL(C)]);
@@ -9022,11 +9029,12 @@ function buildHouse(){
   // glazing X 5.79-12.99 and 16.74-21.08 (+3.95..+6.67) with a timber panel between, set in the frame at Y 8.72; top band +6.67..+7.55 white
   HK(prism([[4.96,7.98],[5.79,7.98],[5.79,15.52],[5.54,15.52]],3.6,C,hy+3.95));
   HK(prism([[21.09,7.98],[21.89,7.98],[21.33,14.95],[21.09,14.95]],3.6,C,hy+3.95));
-  HK(prism([[4.96,7.98],[21.89,7.98],[21.89,8.72],[4.96,8.72]],0.88,Wt,hy+6.67));
-  [[4.96,5.79],[21.08,21.89]].forEach(([a,b])=>HK(boxW((a+b)/2,7.995,b-a,0.03,2.72,0,Wt,hy+3.95)));
+  HK(prism([[4.96,7.98],[21.89,7.98],[21.89,8.72],[4.96,8.72]],0.88,C,hy+6.67)); // v58 (עודד): the frame around the street vitrine is architectural concrete
+  [[4.96,5.79],[21.08,21.89]].forEach(([a,b])=>HK(boxW((a+b)/2,7.995,b-a,0.03,2.72,0,C,hy+3.95)));
   HK(prism([[5.55,8.22],[21.09,8.22],[21.09,8.72],[5.55,8.72]],0.3,C,hy+3.65));
-  hwall(inner,[5.79,8.72],[21.09,8.72],0.2,-1,3.95,6.67,[[0,7.2,[[3.95,6.67]]],[10.95,15.3,[[3.95,6.67]]]],hy,[ALL(T)]);
-  OW([5.79,8.72],[21.09,8.72],[[0,7.2,3.95,6.67,'glass',{cols:5,rows:3,clear:true}],[10.95,15.3,3.95,6.67,'glass',{cols:3,rows:3,clear:true}]]);
+  // v58 (עודד 07.12, entrance elevation): one continuous vitrine X 5.79-21.08, 11 bays x 3 rows, no timber panel; the frame is all architectural concrete
+  hwall(inner,[5.79,8.72],[21.09,8.72],0.2,-1,3.95,6.67,[[0,15.3,[[3.95,6.67]]]],hy,[ALL(C)]);
+  OW([5.79,8.72],[21.09,8.72],[[0,15.3,3.95,6.67,'glass',{cols:11,rows:3,clear:true}]]);
   // --- great room north face (A-2/A-5 section 2-2): two double-height curtain walls 0..+6.65, west part at Y 14.40, east part at Y 14.92, concrete column between
   OW([16.50,14.40],[11.53,14.40],[[0,4.97,0.04,6.65,'glass',{cols:4,rows:3,clear:true}]]);
   OW([21.09,14.92],[16.84,14.92],[[0,4.25,0.04,6.65,'glass',{cols:3,rows:3,clear:true}]]);
@@ -9076,8 +9084,8 @@ function buildHouse(){
     HK(prism(S1,0.4,hmats().plaster,hy+3.2));HK(prism(S2,0.55,C,hy+3.2));
     inner.add(flat([[5.79,23.9],[11.36,23.9],[11.36,37.71],[5.79,37.71]],mat.terrace,hy+3.76))}
   // ===== master suite on the first floor (A-3): X 5.54-12.03, Y 15.48-23.66, balcony X 8.53-12.03 x 21.08-23.66 under the aluminium pergola
-  hwall(inner,[5.55,23.66],[5.55,15.48],0.24,-1,3.6,7.55,[[1.42,2.64,[[4.75,6.65]]]],hy,[ALL(Wt),[0,2.81,-9,99,C],ALL(C,6.65)]);
-  OW([5.55,23.66],[5.55,15.48],[[1.42,2.64,4.75,6.65,'win',{cols:1,rows:2,clear:true}]]);
+  hwall(inner,[5.55,23.66],[5.55,15.48],0.24,-1,3.6,7.55,[[0.10,1.40,[[4.75,6.65]]]],hy,[ALL(Wt),[0,2.81,-9,99,C],ALL(C,6.65)]);
+  OW([5.55,23.66],[5.55,15.48],[[0.10,1.40,4.75,6.65,'win',{cols:1,rows:2,clear:true}]]);
   hwall(inner,[8.53,23.66],[5.55,23.66],0.24,-1,3.6,7.55,[[1.74,2.34,[[4.8,6.05]]]],hy,[ALL(Wt),ALL(C,6.65)]);OW([8.53,23.66],[5.55,23.66],[[1.74,2.34,4.8,6.05,'win',{cols:1,rows:1,clear:true}]]);
   hwall(inner,[8.53,21.08],[8.53,23.66],0.24,-1,3.6,7.55,[],hy,[ALL(Wt),ALL(C,6.65)]);
   hwall(inner,[12.03,21.08],[8.53,21.08],0.24,-1,3.6,7.55,[[0.55,3.41,[[3.62,6.6]]]],hy,[ALL(Wt),ALL(C,6.65)]);
@@ -9091,7 +9099,7 @@ function buildHouse(){
   {const HL=new THREE.Group();HL.userData.key='lights';
     [[8.4,10.9,2.6,0.6,9],[14.6,12.9,2.6,0.6,9],[18.6,11.9,2.6,0.6,9],[12.8,9.0,2.6,0.35,6],[8.6,13.6,4.6,0.4,8],
      [7.7,16.4,2.4,0.3,4],[7.7,18.7,2.4,0.3,4],[7.6,21.7,2.4,0.35,5],[7.6,25.3,2.4,0.4,5],[7.8,29.1,2.4,0.4,5],[7.6,32.4,2.4,0.3,4],[8.2,35.8,2.4,0.4,5.5],[10.6,20.0,2.6,0.3,5],[10.6,28.0,2.6,0.3,5],
-     [8.4,17.9,3.6+2.4,0.5,6.5],[7.0,21.6,3.6+2.3,0.3,4]].forEach(([X,Yp,z,i,d])=>roomLight(HL,X,Yp,hy+z,i,d));
+     [9.3,18.3,3.6+2.4,0.5,6.5],[7.0,22.2,3.6+2.3,0.3,4],[6.7,18.3,3.6+2.3,0.25,3.5]].forEach(([X,Yp,z,i,d])=>roomLight(HL,X,Yp,hy+z,i,d));
     HL.visible=false;inner.add(HL);IN_LIGHTS.house=HL}
   inner.add(houseInterior(hy));try{inner.add(houseLife(hy))}catch(e){console.warn('houseLife',e)}
   { // balcony: timber deck, glass rail to the pool, sliding glass doors, aluminium louvre pergola on slim posts
