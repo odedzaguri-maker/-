@@ -8350,15 +8350,15 @@ function houseInterior(hy){const key=hy.toFixed(3)+furnKey();if(houseIntCache&&h
   const LADZ=-0.205;const KT={x0:20.16,x1:20.76,y0:8.24,y1:13.64,h:4.0};
   // v62 (עודד 16.12, PANEL render = "the right kitchen"): matt taupe handleless wall to 4.00, upper band split at +3.00, open oak niche column, 2 black ovens side by side,
   // warm stone niche with a lit shelf at the street end; island = thick wrapped warm stone top (12 cm) with waterfall ends, walnut drawers 2 x 4, recessed plinth
-  const TP=H_.taupe||(H_.taupe=M(0x9a8d7b,{roughness:.66,envMapIntensity:.3})),TR=H_.trav||(H_.trav=T_(MARB(),{color:0xcdb898,roughness:.34,envMapIntensity:.5})),WN=H_.walnut||(H_.walnut=T_(LOAK(),{color:0x7a5236,roughness:.5,envMapIntensity:.3})),PL=H_.plinth||(H_.plinth=M(0x2a2825,{roughness:.9}));
+  const TP=H_.taupe||(H_.taupe=M(0x9c8569,{roughness:.7,envMapIntensity:.22})),TR=H_.trav||(H_.trav=T_(MARB(),{color:0xdcb98a,roughness:.38,envMapIntensity:.35})),WN=H_.walnut||(H_.walnut=T_(LOAK(),{color:0x7a5236,roughness:.5,envMapIntensity:.3})),PL=H_.plinth||(H_.plinth=M(0x2a2825,{roughness:.9}));
   {const cx=(KT.x0+KT.x1)/2,NY=KT.y0+1.80,D=KT.x1-KT.x0-0.02;const WY0=KT.y0+7*0.6,WY1=WY0+0.6;b(TP,cx-0.01,(NY+WY0)/2,D,WY0-NY,KT.h-0.1,0.1);b(TP,cx-0.01,(WY1+KT.y1)/2,D,KT.y1-WY1,KT.h-0.1,0.1);
     b(PL,cx+0.04,(KT.y0+KT.y1)/2,0.5,KT.y1-KT.y0,0.1,0);
     // open oak niche column (module 8): oak lining, 6 shelves, a few objects
-    b(TP,cx-0.01,(WY0+WY1)/2,D,0.6,KT.h-3.0,3.0);b(TP,cx-0.01,(WY0+WY1)/2,D,0.6,0.1,0.0);b(H_.oak,KT.x1-0.04,(WY0+WY1)/2,0.04,0.6,2.9,0.1);
-    [WY0+0.02,WY1-0.02].forEach(y=>b(H_.oak,cx,y,D,0.04,2.9,0.1));for(let q=0;q<7;q++)b(H_.oak,cx,(WY0+WY1)/2,D,0.56,0.025,0.1+q*0.475);
-    const oy=(WY0+WY1)/2;cyl(H_.pot,cx+0.05,oy,0.09,0.14,2.5,14,0.07);put(H_.plant,at(new THREE.IcosahedronGeometry(0.13,1),cx+0.05,oy,2.72));
-    cyl(H_.quartz,cx+0.05,oy,0.12,0.1,2.05,16,0.07);[[0.13,0xd8d2c6],[0.12,0x5e554a],[0.14,0x9a8f80]].forEach(([h,c],q)=>b(H_['bk'+q]||(H_['bk'+q]=M(c,{roughness:.85})),cx+0.08,oy-0.14+q*0.05,0.2,0.04,h+0.12,1.105));
-    cyl(H_.glass,cx+0.05,oy+0.12,0.035,0.28,1.105,10,0.03);cyl(H_.quartz,cx+0.05,oy,0.13,0.08,0.625,16,0.08);cyl(H_.pot,cx+0.05,oy,0.1,0.16,0.15,14,0.08);
+    b(TP,cx-0.01,(WY0+WY1)/2,D,0.6,KT.h-3.0,3.0);b(TP,cx-0.01,(WY0+WY1)/2,D,0.6,0.1,0.0);const NW=0.38,NA=WY0,NB=WY0+NW;b(TP,cx-0.01,(NB+WY1)/2,D,WY1-NB,2.9,0.1);b(H_.oak,KT.x1-0.04,(NA+NB)/2,0.04,NW,2.9,0.1);
+    [NA+0.015,NB-0.015].forEach(y=>b(H_.oak,cx,y,D,0.03,2.9,0.1));for(let q=0;q<7;q++)b(H_.oak,cx,(NA+NB)/2,D,NW-0.03,0.025,0.1+q*0.475);
+    const oy=(NA+NB)/2;cyl(H_.pot,cx+0.05,oy,0.09,0.14,2.5,14,0.07);put(H_.plant,at(new THREE.IcosahedronGeometry(0.13,1),cx+0.05,oy,2.72));
+    cyl(H_.quartz,cx+0.05,oy,0.12,0.1,2.05,16,0.07);[[0.13,0xd8d2c6],[0.12,0x5e554a],[0.14,0x9a8f80]].forEach(([h,c],q)=>b(H_['bk'+q]||(H_['bk'+q]=M(c,{roughness:.85})),cx+0.08,oy-0.08+q*0.045,0.2,0.035,h+0.12,1.105));
+    cyl(H_.glass,cx+0.05,oy+0.1,0.03,0.26,1.105,10,0.026);cyl(H_.quartz,cx+0.05,oy,0.13,0.08,0.625,16,0.08);cyl(H_.pot,cx+0.05,oy,0.1,0.16,0.15,14,0.08);
     // warm stone niche at the street end: base drawers, 4 cm stone top, stone slab back, floating shelf with LED, upper units from +2.35
     b(TP,cx-0.01,(KT.y0+NY)/2,D,NY-KT.y0,0.76,0.1);b(TR,cx-0.025,(KT.y0+NY)/2,KT.x1-KT.x0+0.03,NY-KT.y0,0.04,0.86);
     b(TR,KT.x1-0.06,(KT.y0+NY)/2,0.04,NY-KT.y0,1.45,0.9);b(TR,KT.x1-0.3,(KT.y0+NY)/2,0.48,NY-KT.y0-0.02,0.035,1.56);
@@ -8412,7 +8412,7 @@ function houseLife(hy){const g=new THREE.Group(),B=TWB(),save=PQUEUE,saveH=HANDQ
     houseKitchen(B,hy);houseDecor(B,hy);
     // island: fruit bowl, a bottle and two glasses
     {const [x,z]=W(18.1,13.15),iy=hy+0.91;B.add('bowl','porc',x,iy,z);[[0,0,'orange'],[0.05,0.03,'apple'],[-0.05,0.02,'lime'],[0.02,-0.05,'orange'],[-0.02,-0.02,'apple'],[0.0,0.0,'orange']].forEach(([a,b2,m],i)=>B.add('fruit',m,x+a,iy+0.04+(i===5?0.05:0),z+b2))}
-    {const [x,z]=W(18.0,11.55),iy=hy+0.91;wineBottle(B,x,iy,z);[[0.15,0.06],[0.13,-0.12]].forEach(([a,b2])=>{B.add('glass','glass',x+a,iy,z+b2);B.add('wine','wine',x+a,iy,z+b2)})}}
+    {const [x,z]=W(18.0,12.45),iy=hy+0.91;wineBottle(B,x,iy,z);[[0.15,0.06],[0.13,-0.12]].forEach(([a,b2])=>{B.add('glass','glass',x+a,iy,z+b2);B.add('wine','wine',x+a,iy,z+b2)})}}
   // coffee table: tray with a bottle and two glasses
   {const [x,z]=W(8.55,10.45),ty=hy+0.43;B.box('wood',x,ty,z,0,0,0,0,0.42,0.02,0.3);wineBottle(B,x+0.1,ty+0.02,z);B.add('glass','glass',x-0.06,ty+0.02,z+0.07);B.add('wine','wine',x-0.06,ty+0.02,z+0.07);B.add('glass','glass',x-0.1,ty+0.02,z-0.06);B.add('wine','wine',x-0.1,ty+0.02,z-0.06)}
   B.build(g,'hint');
@@ -9535,9 +9535,9 @@ function houseKitchen(B,hy){const ct=hy+0.9,F=(X,Yp,TX,TY)=>{const [x,z]=W(X,Yp)
   {const [x,z,r]=F(18.05,8.6,18.05,10);B.box('sinkM',x,ct,z,r,0,0.017,0,0.78,0.001,0.42)}{const [x,z,r]=F(18.05,8.36,18.05,10);B.add('tap','steel',x,ct+0.02,z,r)}
   // island: oak fronts toward the tall wall, sink and induction hob on the east side
   {const [x,z,r]=F(18.62,(9.78+13.62)/2,20,(9.78+13.62)/2),L=13.62-9.78;for(let k=1;k<4;k++)B.box('seam',x,hy,z,r,-L/2+k*L/4,0.1,0.331,0.004,0.69,0.002);B.box('seam',x,hy,z,r,0,0.445,0.331,L,0.006,0.002)}
-  {const [x,z,r]=F(18.68,12.42,20,12.42);B.box('sinkM',x,hy+0.91,z,r,0,0.017,0,0.7,0.001,0.4)}{const [x,z,r]=F(18.95,12.42,20,12.42);B.add('tap','steel',x,hy+0.93,z,r+Math.PI)}
-  {const [x,z,r]=F(18.66,10.76,20,10.76);B.box('hobM',x,hy+0.917,z,r,0,0,0,0.8,0.002,0.52);const c=Math.cos(r),s=Math.sin(r),at=(lx,lz)=>[x+lx*c+lz*s,z-lx*s+lz*c];
-    {const [px,pz]=at(-0.2,-0.12);B.add('pan','panM',px,hy+0.92,pz,r+0.6)}{const [px,pz]=at(0.18,0.1);B.add('pot','steel',px,hy+0.92,pz,r)}}
+  {const [x,z,r]=F(18.68,10.35,20,10.35);B.box('sinkM',x,hy+0.91,z,r,0,0.017,0,0.7,0.001,0.4)}{const [x,z,r]=F(18.95,10.35,20,10.35);B.add('tap','steel',x,hy+0.93,z,r+Math.PI)}
+  {const [x,z,r]=F(18.66,11.24,20,11.24);B.box('hobM',x,hy+0.917,z,r,0,0,0,0.8,0.002,0.52);const c=Math.cos(r),s=Math.sin(r),at=(lx,lz)=>[x+lx*c+lz*s,z-lx*s+lz*c];
+    }
   // kitchenette: oven under the hob on the street run, sink under the east window, seams
   {const [x,z,r]=F(21.76,8.54,21.76,10),L=23.11-20.76;B.box('ovenM',x,hy,z,r,0,0.2,0.31,0.56,0.58,0.012);B.box('ctrlM',x,hy,z,r,0,0.79,0.31,0.56,0.06,0.01);B.box('steel',x,hy,z,r,0,0.72,0.335,0.46,0.018,0.018);
     B.box('hobM',x,ct+0.017,z,r,0,0,0,0.78,0.002,0.5)}
