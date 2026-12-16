@@ -8350,7 +8350,7 @@ function houseInterior(hy){const key=hy.toFixed(3)+furnKey();if(houseIntCache&&h
   const LADZ=-0.205;const KT={x0:20.16,x1:20.76,y0:8.24,y1:13.64,h:4.0};
   // v62 (עודד 16.12, PANEL render = "the right kitchen"): matt taupe handleless wall to 4.00, upper band split at +3.00, open oak niche column, 2 black ovens side by side,
   // warm stone niche with a lit shelf at the street end; island = thick wrapped warm stone top (12 cm) with waterfall ends, walnut drawers 2 x 4, recessed plinth
-  const TP=H_.taupe||(H_.taupe=M(0x9c8569,{roughness:.7,envMapIntensity:.22})),TR=H_.trav||(H_.trav=T_(MARB(),{color:0xdcb98a,roughness:.38,envMapIntensity:.35})),WN=H_.walnut||(H_.walnut=T_(LOAK(),{color:0x7a5236,roughness:.5,envMapIntensity:.3})),PL=H_.plinth||(H_.plinth=M(0x2a2825,{roughness:.9}));
+  const TP=H_.taupe||(H_.taupe=M(0x7c7366,{roughness:.7,envMapIntensity:.22})),TR=H_.trav||(H_.trav=T_(MARB(),{color:0xdcb98a,roughness:.38,envMapIntensity:.35})),WN=H_.walnut||(H_.walnut=T_(LOAK(),{color:0x7a5236,roughness:.5,envMapIntensity:.3})),PL=H_.plinth||(H_.plinth=M(0x2a2825,{roughness:.9}));
   {const cx=(KT.x0+KT.x1)/2,NY=KT.y0+1.80,D=KT.x1-KT.x0-0.02;const WY0=KT.y0+7*0.6,WY1=WY0+0.6;b(TP,cx-0.01,(NY+WY0)/2,D,WY0-NY,KT.h-0.1,0.1);b(TP,cx-0.01,(WY1+KT.y1)/2,D,KT.y1-WY1,KT.h-0.1,0.1);
     b(PL,cx+0.04,(KT.y0+KT.y1)/2,0.5,KT.y1-KT.y0,0.1,0);
     // open oak niche column (module 8): oak lining, 6 shelves, a few objects
@@ -8377,7 +8377,7 @@ function houseInterior(hy){const key=hy.toFixed(3)+furnKey();if(houseIntCache&&h
       ...[[-0.19,-0.18],[0.19,-0.18],[-0.19,0.18],[0.19,0.18]].map(([u,v])=>[BK,B(0.018,v<0?1.08:0.66,0.018,u,0,v)]),
       [BK,B(0.38,0.018,0.018,0,0.26,0.18)],[BK,B(0.018,0.018,0.36,-0.19,0.26,0)],[BK,B(0.018,0.018,0.36,0.19,0.26,0)]];
     // backrest at local -z, so the stool faces +z (the island)
-    const SP=[13.05,12.47,11.89,11.31,10.73,10.15].map(y=>[17.55,y,0]);
+    const SP=[];
     SP.forEach(([X,Yp,end])=>{const g0=ST.map(([m,f])=>[m,f]);ST.forEach(([m,f])=>{const g=f();const [x,z]=W(X,Yp),[tx,tz]=end?W(X,Yp-1):W(X+1,Yp);g.rotateY(faceTo(x,z,tx,tz));g.translate(x,hy,z);put(m,g)})})}
   // back kitchenette (מטבחון) X 20.76-23.11, Y 8.24-13.64: floor, partition with an opening to the passage and an oak sliding door
   {const w=23.11-20.98,d=14.92-8.22,g=new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w,uv.getY(i)*d);geo(H_.floor,g,(20.98+23.11)/2,(8.22+14.92)/2,0.02)}
@@ -9672,10 +9672,10 @@ function polishedConcrete(seed){return floorSet({m:4,seed,rough:0.32,draw:(x,y,z
 const FLOORS={};
 function applyFloor(m,set,o={}){if(!m)return;m.map=set.map;m.bumpMap=set.bump;m.bumpScale=o.bump||0.012;m.roughnessMap=set.rough;m.roughness=o.rough||1;m.color.setHex(o.color||0xffffff);m.envMapIntensity=o.env||0.55;m.needsUpdate=true}
 function upgradeFloors(){if(FLOORS.done)return;FLOORS.done=1;
-  const oakW=oakPlanks(28,36,44,'oakW'),oakH=oakPlanks(34,26,66,'oakH'),porc=porcelain(rr=>`hsl(${38+rr()*4},${10+rr()*5}%,${82+rr()*4}%)`,'porc'),
+  const oakW=oakPlanks(28,36,44,'oakW'),oakH=oakPlanks(34,26,66,'oakH'),porc=porcelain(rr=>`hsl(${34+rr()*5},${24+rr()*6}%,${80+rr()*4}%)`,'porc'),
     bath=porcelain(rr=>`hsl(${30+rr()*10},${3+rr()*3}%,${66+rr()*6}%)`,'bath',0.6,0.6),conc=polishedConcrete('conc');
   applyFloor(WM.oak,oakW,{bump:0.01,env:0.6});applyFloor(WM.polished,conc,{bump:0.01,env:0.7});
-  const H_=hmats();applyFloor(H_.floor,porc,{bump:0.008,env:0.6});
+  const H_=hmats();applyFloor(H_.floor,porc,{bump:0.008,env:0.3,color:0xf6e2c2});
   if(typeof wmats==='function'){const w=wmats();applyFloor(w.oakF,oakH,{bump:0.01,env:0.5});applyFloor(w.tileF,bath,{bump:0.01,env:0.55})}
   const I=imats();applyFloor(I.tileF,bath,{bump:0.01,env:0.5});applyFloor(I.epoxy,conc,{bump:0.006,env:0.6,color:0xc9ccce})}
 
