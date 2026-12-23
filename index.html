@@ -7608,8 +7608,8 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.
 view.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xcfe0ea);scene.fog=new THREE.Fog(0xcfd8dc,220,2800); // v34: aerial perspective, far fields fade into the horizon haze
 // physical sky (Preetham) + an environment map baked from it, so glass, water and car paint reflect the sky
-const SKY_U={turbidity:4.2,rayleigh:2.0,mieCoefficient:0.003,mieDirectionalG:0.85};
-function makeSky(sc){const k=new THREE.Sky();k.scale.setScalar(sc);Object.entries(SKY_U).forEach(([n,v])=>k.material.uniforms[n].value=v);return k}
+const SKY_U={turbidity:3.0,rayleigh:2.6,mieCoefficient:0.0025,mieDirectionalG:0.85};
+function makeSky(sc){const k=new THREE.Sky();k.scale.setScalar(sc);{const M=k.material;M.uniforms.skyDeep={value:1.3};M.fragmentShader='uniform float skyDeep;\n'+M.fragmentShader.replace('gl_FragColor = vec4( retColor, 1.0 );','retColor*=mix(vec3(1.0),vec3(0.60,0.76,1.0),smoothstep(0.0,0.55,clamp(direction.y,0.0,1.0))*skyDeep);gl_FragColor = vec4( retColor, 1.0 );')}Object.entries(SKY_U).forEach(([n,v])=>k.material.uniforms[n].value=v);return k}
 const sky=THREE.Sky?makeSky(7000):null;if(sky){scene.add(sky);scene.background=null}
 // v55: a soft cumulus layer high above the farm; it recedes into the haze and warms at sunset
 const CLOUDS=(()=>{const S=1024,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');let sd=4711;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
@@ -7626,7 +7626,7 @@ const camera=new THREE.PerspectiveCamera(40,1,0.3,9000);
 camera.layers.enable(1);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.495;
-const hemi=new THREE.HemisphereLight(0xdfe9f3,0x7d7a5c,0.22);scene.add(hemi);
+const hemi=new THREE.HemisphereLight(0xdfe9f3,0x7d7a5c,0.28);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff3e0,1);sun.castShadow=true;sun.shadow.mapSize.set(matchMedia('(pointer:coarse)').matches?2048:4096,matchMedia('(pointer:coarse)').matches?2048:4096);
 Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,near:1,far:400});sun.shadow.bias=-0.0004;
 scene.add(sun,sun.target);
@@ -7911,7 +7911,7 @@ function buildTerrain(){
     let c=inPoly(X,Yp,SITE.rmi)?cPlot:inPoly(X,Yp,SITE.farm)?cFarm:null;if(!c){const f=fieldRGB(fieldAt(X,Yp),X,Yp);c=cF.setRGB(lin(f[0])/0.62,lin(f[1])/0.62,lin(f[2])/0.62)}const v=0.9+0.1*Math.sin(X*0.13+Math.cos(Yp*0.11)*3)*Math.cos(Yp*0.17-X*0.04);col.set([c.r*v,c.g*v,c.b*v],i*3)}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
   const gt=DETAIL.t.clone();gt.needsUpdate=true;gt.repeat.set(Wd/6,Ht/6);
-  terrain=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,map:gt}));terrain.receiveShadow=true;scene.add(terrain);
+  terrain=new THREE.Mesh(g,groundVar(new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,map:gt})));terrain.receiveShadow=true;scene.add(terrain);
   const B=new Float32Array(pos.count);for(let i=0;i<pos.count;i++)B[i]=pos.getY(i);terrain.userData.base=B}
 // lower the surveyed ground under building footprints so it never pokes through a floor (re-run whenever a building moves)
 function carveTerrain(list){if(!terrain)return;const P=terrain.geometry.attributes.position,B=terrain.userData.base;let ch=false;
@@ -7960,6 +7960,13 @@ const DETAIL=(()=>{const src=TEX.grass.image,S=src.width,c=document.createElemen
   for(let i=0;i<N;i++){const r=lin(d[i*4]),g=lin(d[i*4+1]),b=lin(d[i*4+2]);sr+=r;sg+=g;sb+=b;L[i]=0.3*r+0.59*g+0.11*b;sl+=L[i]}
   const k=0.62/(sl/N);for(let i=0;i<N;i++){const v=Math.min(255,Math.max(0,(0.62+(L[i]*k-0.62)*0.75)*255));d[i*4]=d[i*4+1]=d[i*4+2]=v}x.putImageData(im,0,0);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return{t,mean:[sr/N,sg/N,sb/N]}})();
+
+// v66: macro variation on the ground: two octaves of value noise make lusher and thinner patches, and a third adds sun-dried yellowish spots, so lawns and fields stop reading as a flat carpet
+function groundVar(m){m.onBeforeCompile=sh=>{
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vGXZ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvGXZ=(modelMatrix*vec4(position,1.0)).xz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vGXZ;float gH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(gH(i),gH(i+vec2(1.0,0.0)),f.x),mix(gH(i+vec2(0.0,1.0)),gH(i+vec2(1.0,1.0)),f.x),f.y);}')
+   .replace('#include <map_fragment>','#include <map_fragment>\n{float n=smoothstep(0.2,0.8,gN(vGXZ/9.0)*0.5+gN(vGXZ/31.0+17.0)*0.5);float dry=smoothstep(0.5,0.85,gN(vGXZ/16.0+5.3));diffuseColor.rgb*=mix(0.74,1.16,n);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.22,1.05,0.68),dry*0.6);}')};
+  m.customProgramCacheKey=()=>'groundVar1';return m}
 const lvlCache=new Map();
 function lvlC(X,Yp){const a=Math.round(X*2),b=Math.round(Yp*2),k=a*100003+b;let v=lvlCache.get(k);if(v===undefined){v=levelAt(a/2,b/2);lvlCache.set(k,v)}return v}
 // ground height anywhere: the surveyed levels inside the terrain box, gentle loess swells outside it, low hills on the horizon
@@ -8645,7 +8652,7 @@ function buildStreet(){const g=groups.street;disposeTree(g);g.clear();setTimeout
   const wall=(x0,x1,key)=>{const L=x1-x0;if(L<=0.05)return;const m=box((x0+x1)/2,yy,L,0.28,H,0,mat.wallC,fy);m.userData.key=key||'frontwall';g.add(m);
     const n=Math.max(1,Math.round(L/3.6));for(let i=1;i<n;i++)g.add(box(x0+L*i/n,yy-0.145,0.02,0.01,H,0,M(0xb8afa3),fy))};
   const pier=x=>{const m=box(x,yy,0.42,0.42,H+0.06,0,mat.wallC,fy);m.userData.key='frontwall';g.add(m);
-    const l=box(x,yy-0.24,0.08,0.04,0.05,0,mat.uplight,fy+0.04);l.userData.key='frontwall';g.add(l)};
+    const l=box(x,yy-0.24,0.08,0.04,0.05,0,mat.uplight,fy+0.04);l.userData.key='frontwall';g.add(l);{const u=glowBox(x,yy-0.213,0.5,0.002,1.8,0,GLOW.up,fy+0.02);u.userData.key='frontwall';g.add(u)}};
   const band=(x0,x1)=>{const m=box((x0+x1)/2,yy-0.15,x1-x0,0.03,0.22,0,mat.slat,fy+0.72);m.userData.key='frontwall';g.add(m)};
   const gate=(x0,x1,key,label)=>{const L=x1-x0,h=H-0.08,n0=g.children.length;g.add(box((x0+x1)/2,yy,L,0.06,0.06,0,mat.slat,fy+h-0.06));g.add(box((x0+x1)/2,yy,L,0.06,0.06,0,mat.slat,fy+0.04));
     [x0+0.03,x1-0.03].forEach(x=>g.add(box(x,yy,0.06,0.06,h,0,mat.slat,fy)));
@@ -8687,7 +8694,8 @@ function streetKit(g,gy,fy,yy,G0,G1){const add=(m,k)=>{m.userData.key=k||'street
     const b=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.2,0.5,12),STK.pole);b.position.set(x,y0+0.25,z);add(b);
     const [ax,az]=W(X,Yp-0.75),arm=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.06,1.5),STK.pole);arm.position.set(ax,y0+6.9,az);add(arm);
     const [hx,hz]=W(X,Yp-1.5),hd=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.09,0.62),STK.head);hd.position.set(hx,y0+6.88,hz);add(hd);
-    const ln=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.01,0.5),STK.lens);ln.position.set(hx,y0+6.83,hz);add(ln)});
+    const ln=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.01,0.5),STK.lens);ln.position.set(hx,y0+6.83,hz);add(ln);
+    {const pg=glowBox(X,Yp-1.5,13,13,0.002,0,GLOW.floor,gy(X,Yp-1.5)+0.07);pg.userData.key='street';g.add(pg)}});
   // house number plaque on the pier of the pedestrian gate, intercom with camera, corten mailbox set in the wall
   {const [x,z]=W(14.25,yy-0.215),pl=new THREE.Mesh(new THREE.PlaneGeometry(0.34,0.21),STK.sign);pl.position.set(x,fy+1.3,z+0.001);add(pl,'frontwall')}
   add(box(15.77,yy-0.225,0.12,0.03,0.2,0,STK.head,fy+1.2),'frontwall');add(box(15.77,yy-0.243,0.05,0.005,0.03,0,STK.lens,fy+1.33),'frontwall');
@@ -8704,12 +8712,40 @@ function streetKit(g,gy,fy,yy,G0,G1){const add=(m,k)=>{m.userData.key=k||'street
 }
 // olive trees and cypresses (removable one by one)
 // ---------- neighbours: private houses on the lots left (west) and right (east) of the plot. Context only: nothing of the farm is placed there.
+
+// v65: neighbour houses read as lived-in Israeli homes: stone sills and roller-shutter boxes on the windows, solar water heaters and AC units on the flat roofs, a wall AC unit, an entry path and shrubs behind their front wall
+const NBM={tank:M(0xe9e8e3,{roughness:.35,metalness:.35}),ac:M(0xe4e4df,{roughness:.6,metalness:.1}),shut:M(0xd9d6cf,{roughness:.5,metalness:.3}),sill:M(0xd6cdb9,{roughness:.85}),pipe:M(0x8d8f90,{roughness:.5,metalness:.6})};
+function nbDetail(g,o,y0,n,list){const p=rect(o),ca=Math.cos(o.angle*Math.PI/180),sa=Math.sin(o.angle*Math.PI/180),L=(lx,ly)=>[o.cx+lx*ca-ly*sa,o.cy+lx*sa+ly*ca],nl=(m)=>{m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
+  list.forEach(([e,u0,u1,z0,z1,kind])=>{const a=p[e],b=p[(e+1)%4],q=seg(a,b,u0,u1),sg=outward(a,b,p);
+    if(kind==='win'){nl(box(q.p[0]+q.n[0]*sg*0.11,q.p[1]+q.n[1]*sg*0.11,q.len+0.16,0.22,0.045,q.ang,NBM.sill,y0+z0-0.05));
+      nl(box(q.p[0]+q.n[0]*sg*0.09,q.p[1]+q.n[1]*sg*0.09,q.len+0.04,0.18,0.2,q.ang,NBM.shut,y0+z1+0.01))}
+    if(kind==='door'&&e===0){const D=[q.p[0]+q.n[0]*sg*0.2,q.p[1]+q.n[1]*sg*0.2];if(q.n[1]*sg<0&&D[1]>1){const y1=0.45,len=D[1]-y1;nl(box(D[0],(D[1]+y1)/2,1.25,len,0.04,0,mat.stoneTrim,gy(D[0],(D[1]+y1)/2)+0.005)).castShadow=false;
+      nl(box(q.p[0]+q.n[0]*sg*0.75,q.p[1]+q.n[1]*sg*0.75,q.len+0.9,1.1,0.12,q.ang,mat.stoneTrim,y0))}}});
+  // wall AC unit on the side wall, with its condensate pipe
+  {const a=p[1],b=p[2],q=seg(a,b,1.5,2.4),sg=outward(a,b,p),X=q.p[0]+q.n[0]*sg*0.32,Yp=q.p[1]+q.n[1]*sg*0.32;nl(box(X,Yp,0.85,0.32,0.6,q.ang,NBM.ac,y0+0.35));nl(box(X,Yp+0.0,0.5,0.34,0.36,q.ang,DET.grill,y0+0.47));
+    nl(box(q.p[0]+q.n[0]*sg*0.04,q.p[1]+q.n[1]*sg*0.04,0.04,0.04,n.h-1.2,q.ang,NBM.pipe,y0+0.95))}
+  if((n.roof||'flat')==='flat'){const ry=y0+n.h+0.22;
+    // two solar collectors tilted at ~26 degrees with the horizontal storage tank above them (the classic Israeli "dud shemesh")
+    {const G=new THREE.Group(),[X,Yp]=L(n.w*0.22,n.d*0.12),[x,z]=W(X,Yp);G.position.set(x,ry,z);G.rotation.y=o.angle*Math.PI/180;
+      [-0.56,0.56].forEach(dx=>{const c=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.07,2.0),DET.panel);c.rotation.x=0.45;c.position.set(dx,0.62,0);c.castShadow=true;G.add(c);
+        const f=new THREE.Mesh(new THREE.BoxGeometry(1.04,0.04,2.04),NBM.pipe);f.rotation.x=0.45;f.position.set(dx,0.585,0.016);G.add(f)});
+      [[-1.05,0.9],[1.05,0.9],[-1.05,-0.9],[1.05,-0.9]].forEach(([dx,dz])=>{const h=dz<0?1.05:0.22,l=new THREE.Mesh(new THREE.BoxGeometry(0.05,h,0.05),NBM.pipe);l.position.set(dx,h/2,dz);G.add(l)});
+      const t=new THREE.Mesh(new THREE.CylinderGeometry(0.29,0.29,2.05,20),NBM.tank);t.rotation.z=Math.PI/2;t.position.set(0,1.36,-1.0);t.castShadow=true;G.add(t);
+      [-1.04,1.04].forEach(dx=>{const cp=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.04,20),NBM.pipe);cp.rotation.z=Math.PI/2;cp.position.set(dx,1.36,-1.0);G.add(cp)});
+      G.traverse(m=>{if(m.isMesh)m.receiveShadow=true});g.add(G)}
+    // AC condensers on rails
+    [[-0.28,0.22],[-0.28+1.1/Math.max(n.w,1),0.22]].forEach(([fx,fy])=>{const [X,Yp]=L(n.w*fx,n.d*fy);nl(box(X,Yp,0.86,0.34,0.62,o.angle,NBM.ac,ry+0.12));nl(box(X,Yp,1.0,0.5,0.06,o.angle,NBM.pipe,ry+0.03))});
+    // roof access hatch
+    {const [X,Yp]=L(-n.w*0.05,-n.d*0.2);nl(box(X,Yp,0.9,0.9,0.35,o.angle,NBM.ac,ry))}}
+  // shrubs behind their front wall (gap at the path)
+  {const xs=n.lot.map(q=>q[0]),x0=Math.min(...xs)+1.6,x1=Math.max(...xs)-1.6;let sd=n.id.length*311+7;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+    const dq=seg(p[0],p[1],n.w*0.55,n.w*0.55+1.2).p[0];for(let X=x0;X<x1;X+=2.2){if(Math.abs(X-dq)<1.6)continue;const Yp=1.1+r()*0.3,sh=shrub(r,0.75+r()*0.45),[x,z]=W(X,Yp);sh.position.set(x,gy(X,Yp),z);sh.rotation.y=r()*6.28;g.add(sh)}}}
 function buildNeighbors(){const g=groups.neighbors;disposeTree(g);g.clear();
   NEIGHBORS.forEach(n0=>{const key='neighbor:'+n0.id,o=lay.objects[key];if(!o)return;const n={...n0,cx:o.cx,cy:o.cy,w:o.width,d:o.depth,h:o.h,roof:o.roof},y0=gy(n.cx,n.cy),add=m=>{m.userData.key=key;g.add(m);return m};
     {const b=add(prism(rect(o),n.h,facadeMat(o.facade||'plaster',o.col),y0));pickable.push(b)}add(roofMesh(o,y0+n.h,n.roof||'flat'));
     // simple openings on the street side and the far side
-    rectPanels(g,{...o},y0,[[0,1.5,n.w*0.45,0.9,2.2,'win',{rows:1}],[0,n.w*0.55,n.w*0.55+1.2,0,2.3,'door',{cols:1,rows:1}],[0,n.w*0.65,n.w-1.5,0.9,2.2,'win',{rows:1}],...(n.h>5.4?[[0,1.5,n.w-1.5,3.9,5.4,'win',{rows:1}]]:[]),
-      [2,1.5,n.w-1.5,0.05,2.4,'glass',{rows:1}],...(n.h>5.4?[[2,2,n.w-2,3.9,5.4,'win',{rows:1}]]:[])]);g.children.forEach(c=>{if(!c.userData.key)c.userData.key=key});
+    const NBL=[[0,1.5,n.w*0.45,0.9,2.2,'win',{rows:1}],[0,n.w*0.55,n.w*0.55+1.2,0,2.3,'door',{cols:1,rows:1}],[0,n.w*0.65,n.w-1.5,0.9,2.2,'win',{rows:1}],...(n.h>5.4?[[0,1.5,n.w-1.5,3.9,5.4,'win',{rows:1}]]:[]),
+      [2,1.5,n.w-1.5,0.05,2.4,'glass',{rows:1}],...(n.h>5.4?[[2,2,n.w-2,3.9,5.4,'win',{rows:1}]]:[])];rectPanels(g,{...o},y0,NBL);try{nbDetail(g,o,y0,n,NBL)}catch(e){console.warn('nbDetail',e)}g.children.forEach(c=>{if(!c.userData.key)c.userData.key=key});
     // their front wall and yard trees
     const xs=n.lot.map(q=>q[0]),x0=Math.min(...xs)+0.3,x1=Math.max(...xs)-0.3;add(box((x0+x1)/2,0.2,x1-x0,0.22,1.5,0,mat.wallC,gy((x0+x1)/2,0.2)));
     const r=(()=>{let sd=n.id.length*977;return()=>{sd=(sd*16807)%2147483647;return sd/2147483647}})();
@@ -9006,12 +9042,26 @@ const BALC={x0:8.53,x1:12.03,y0:21.08,y1:23.66}; // v56: A-3
 const UPPER_B=[[5.55,23.66],[BALC.x0,23.66],[BALC.x0,BALC.y0],[12.03,BALC.y0],[12.03,15.48],[11.53,15.48],[11.53,14.4],[16.5,14.4],[16.5,14.92],[21.33,14.92],[21.33,7.98],[5.55,7.98]];
 
 // ---------- v38: exterior detailing of the house (wall lights, copings, scuppers, roof kit)
+
+// v64: evening light. Soft additive light pools under street lights, washes from the wall sconces and pier uplights, warm glazing; all fade in with the dusk factor
+const GLOW=(()=>{const T=(f)=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');f(x);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t};
+  const rad=T(x=>{const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.35,'rgba(255,255,255,0.45)');g.addColorStop(0.7,'rgba(255,255,255,0.1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256)});
+  const wash=T(x=>{x.save();x.translate(128,128);x.scale(0.5,1);const g=x.createRadialGradient(0,0,0,0,0,128);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.4,'rgba(255,255,255,0.4)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(-256,-128,512,256);x.restore()});
+  const up=T(x=>{x.save();x.translate(128,256);x.scale(0.55,1);const g=x.createRadialGradient(0,0,0,0,0,256);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.35,'rgba(255,255,255,0.4)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(-256,-256,512,256);x.restore()});
+  const mk=(map,col)=>{const m=new THREE.MeshBasicMaterial({map,color:col,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,alphaTest:0.002,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,fog:false});m.visible=false;m.toneMapped=true;return m};
+  return {floor:mk(rad,0xffc488),wash:mk(wash,0xffc27a),up:mk(up,0xffc06e),k:0}})();
+function glowBox(X,Yp,w,d,h,ang,m,y0){const b=box(X,Yp,w,d,h,ang,m,y0);b.castShadow=b.receiveShadow=false;b.renderOrder=6;b.userData.noPick=1;b.userData.glow=1;return b}
+function duskSet(alt){try{const k=Math.max(0,Math.min(1,(0.3-alt)/0.27));GLOW.k=k;
+  [['floor',0.4],['wash',0.5],['up',0.7]].forEach(([n,o])=>{GLOW[n].opacity=k*o;GLOW[n].visible=k>0.02});
+  STK.lens.emissiveIntensity=0.35+k*4;mat.uplight.emissiveIntensity=0.9+k*2.5;DET.glow.emissiveIntensity=1.1+k*3;POOLM.lamp.emissiveIntensity=0.45+k*3;POOLM.tile.emissiveIntensity=0.26+k*0.45;
+  if(!mat.win.userData.glowSet){mat.win.emissive=new THREE.Color(0xffc68a);mat.win.userData.glowSet=1}mat.win.emissiveIntensity=k*0.16}catch(e){}}
 const DET={sconce:M(0x2b2a28,{roughness:.45,metalness:.7}),glow:M(0xfff1d6,{emissive:0xffc56e,emissiveIntensity:1.1}),coping:M(0x737477,{roughness:.5,metalness:.45}),
   white:M(0xf2f2ee,{roughness:.5,metalness:.1}),grill:M(0x2a2a2a,{roughness:.7}),panel:new THREE.MeshPhysicalMaterial({color:0x0f1c2e,roughness:.12,metalness:.4,clearcoat:1,clearcoatRoughness:.05}),
   steel:M(0xb9bcc0,{roughness:.3,metalness:.9}),pipe:M(0x9a9d9f,{roughness:.5,metalness:.6}),scupper:M(0x4a4c4e,{roughness:.4,metalness:.8})};
 function wallLight(g,a,b,u,z,y0,poly){const sg=outward(a,b,poly),q=seg(a,b,u,u),o=0.07*sg;
   g.add(box(q.p[0]+q.n[0]*o,q.p[1]+q.n[1]*o,0.09,0.12,0.32,q.ang,DET.sconce,y0+z));
-  [0,0.32].forEach(dz=>g.add(box(q.p[0]+q.n[0]*o,q.p[1]+q.n[1]*o,0.07,0.1,0.012,q.ang,DET.glow,y0+z+dz-(dz?0.012:0))))}
+  [0,0.32].forEach(dz=>g.add(box(q.p[0]+q.n[0]*o,q.p[1]+q.n[1]*o,0.07,0.1,0.012,q.ang,DET.glow,y0+z+dz-(dz?0.012:0))));
+  {const ow=0.012*sg;g.add(glowBox(q.p[0]+q.n[0]*ow,q.p[1]+q.n[1]*ow,1.3,0.002,2.6,q.ang,GLOW.wash,y0+z-1.14))}}
 function coping(g,poly,y,w=0.34,over=0.03,skip){for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],sg=outward(a,b,poly),L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<0.2)continue;
   // runs of the edge that are not under an upper-floor wall (skip polygon)
   const n=Math.max(1,Math.round(L/0.25)),ok=[];for(let k=0;k<n;k++){const t=(k+0.5)/n,X=a[0]+(b[0]-a[0])*t,Yp=a[1]+(b[1]-a[1])*t;ok.push(!skip||segDist(X,Yp,skip)>0.45)}
@@ -10308,7 +10358,7 @@ function placeSun(){shadowDirty();const hr=+hour.value,dec=SEASON[+season.value]
   const hx=NV.x*Math.cos(az)+E[0]*Math.sin(az),hz=NV.y*Math.cos(az)+E[1]*Math.sin(az);
   sun.position.set(hx*Math.cos(e)*r,Math.sin(e)*r,hz*Math.cos(e)*r);
   sun.intensity=alt>0?0.55+1.15*Math.sin(alt):0.15;sun.color.set(alt<0.2?0xffc489:alt<0.45?0xffe0b8:0xfff4e6);
-  updateSky(sun.position.clone().normalize());{const dk=Math.max(0,Math.min(1,(0.35-alt)/0.33));CLOUDS.material.color.setRGB(1,1-dk*0.22,1-dk*0.4);CLOUDS.material.opacity=0.85-dk*0.15}EXPO=alt>0.3?0.5:alt>0.1?0.58:0.68;if(TWM){const dusk=Math.max(0,Math.min(1,(0.32-alt)/0.3));TWM.bulbW.emissiveIntensity=1.2+dusk*4.5;TWM.flameM.emissiveIntensity=2+dusk*3;if(TWM.tvM)TWM.tvM.emissiveIntensity=0.55+dusk*0.5}renderer.toneMappingExposure=EXPO;
+  updateSky(sun.position.clone().normalize());{const dk=Math.max(0,Math.min(1,(0.35-alt)/0.33));CLOUDS.material.color.setRGB(1,1-dk*0.22,1-dk*0.4);CLOUDS.material.opacity=0.56+dk*0.1}EXPO=alt>0.3?0.5:alt>0.1?0.58:0.68;if(TWM){const dusk=Math.max(0,Math.min(1,(0.32-alt)/0.3));TWM.bulbW.emissiveIntensity=1.2+dusk*4.5;TWM.flameM.emissiveIntensity=2+dusk*3;if(TWM.tvM)TWM.tvM.emissiveIntensity=0.55+dusk*0.5}duskSet(alt);renderer.toneMappingExposure=EXPO;
   document.getElementById('o-hour').textContent=`${String(Math.floor(hr)).padStart(2,'0')}:${String(Math.round((hr%1)*60)).padStart(2,'0')}`;
   document.getElementById('o-season').textContent=SEASON[+season.value].n}
 [hour,season].forEach(i=>i.addEventListener('input',()=>{placeSun();if(typeof queueReflections==='function')queueReflections()}));
@@ -10477,9 +10527,9 @@ function initPP(){if(PP)return PP;try{if(!THREE.SSAOPass||!THREE.EffectComposer|
   ao.overrideVisibility=function(){const H=this._hid=[];[groups.grass,groups.landscape,groups.labels].forEach(g=>{if(g.visible){g.visible=false;H.push(g)}});
     this.scene.traverseVisible(o=>{const m=o.material;if(o.isPoints||o.isLine||o.isSprite||o===sky||(m&&!Array.isArray(m)&&((m.transparent&&m.opacity<0.6)||m.alphaTest>0))){H.push(o)}});H.forEach(o=>o.visible=false)};
   ao.restoreVisibility=function(){(this._hid||[]).forEach(o=>o.visible=true);this._hid=null};
-  const fin=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},tAO:{value:ao.blurRenderTarget.texture},aoK:{value:2.2},vig:{value:1}},
+  const fin=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},tAO:{value:ao.blurRenderTarget.texture},aoK:{value:2.2},vig:{value:1},gK:{value:1}},
     vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader:'uniform sampler2D tDiffuse;uniform sampler2D tAO;uniform float aoK;uniform float vig;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);c.rgb*=pow(clamp(texture2D(tAO,vUv).r,0.0,1.0),aoK);float d=distance(vUv,vec2(0.5));c.rgb*=mix(1.0,0.86,smoothstep(0.4,0.85,d)*vig);gl_FragColor=vec4(c.rgb,1.0);\n#include <encodings_fragment>\n}'});
+    fragmentShader:'uniform sampler2D tDiffuse;uniform sampler2D tAO;uniform float aoK;uniform float vig;uniform float gK;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);c.rgb*=pow(clamp(texture2D(tAO,vUv).r,0.0,1.0),aoK);vec3 p=sqrt(max(c.rgb,0.0));float l=dot(p,vec3(0.2126,0.7152,0.0722));p=mix(vec3(l),p,1.0+0.14*gK);p=mix(p,p*p*(3.0-2.0*p),0.32*gK);p*=mix(vec3(1.0),mix(vec3(0.985,0.995,1.02),vec3(1.015,1.0,0.985),smoothstep(0.25,0.85,l)),gK);c.rgb=p*p;float d=distance(vUv,vec2(0.5));c.rgb*=mix(1.0,0.86,smoothstep(0.4,0.85,d)*vig);gl_FragColor=vec4(c.rgb,1.0);\n#include <encodings_fragment>\n}'});
   fin.material.toneMapped=false;fin.uniforms.tAO.value=ao.blurRenderTarget.texture; // ShaderPass clones uniforms (and textures), so bind the live AO target again
   comp.addPass(ao);comp.addPass(fin);PP={comp,ao,fin,on:false};return PP}catch(e){console.warn('post-processing unavailable',e);return null}}
 // v35: glass and water reflect the actual site (house, winery, trees), baked into a prefiltered environment map from a point between the buildings
